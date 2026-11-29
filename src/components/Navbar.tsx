@@ -11,6 +11,7 @@ export default function Navbar() {
 
   const user = session?.user;
   const initial = user?.name?.trim().charAt(0).toUpperCase() || "U";
+  const role = user?.role;
 
   const handleSignOut = async () => {
     try {
@@ -32,13 +33,24 @@ export default function Navbar() {
         </Link>
 
         <div className="hidden items-center gap-8 md:flex">
-          <Link href="/" className="text-sm font-medium text-gray-700 hover:text-emerald-700">
+          <Link
+            href="/"
+            className="text-sm font-medium text-gray-700 hover:text-emerald-700"
+          >
             Home
           </Link>
-          <Link href="/services" className="text-sm font-medium text-gray-700 hover:text-emerald-700">
+
+          <Link
+            href="/services"
+            className="text-sm font-medium text-gray-700 hover:text-emerald-700"
+          >
             Services
           </Link>
-          <Link href="/about" className="text-sm font-medium text-gray-700 hover:text-emerald-700">
+
+          <Link
+            href="/about"
+            className="text-sm font-medium text-gray-700 hover:text-emerald-700"
+          >
             About
           </Link>
         </div>
@@ -52,6 +64,7 @@ export default function Navbar() {
               >
                 Sign In
               </Link>
+
               <Link
                 href="/sign-up"
                 className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
@@ -71,9 +84,11 @@ export default function Navbar() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 font-bold text-white">
                   {initial}
                 </span>
+
                 <span className="hidden max-w-32 truncate text-sm font-semibold text-gray-700 sm:block">
                   {user.name}
                 </span>
+
                 <span className="text-xs text-gray-500">▼</span>
               </button>
 
@@ -82,9 +97,64 @@ export default function Navbar() {
                   <p className="truncate font-semibold text-gray-900">
                     {user.name}
                   </p>
-                  <p className="mb-4 truncate text-sm text-gray-500">
+
+                  <p className="mb-3 truncate text-sm text-gray-500">
                     {user.email}
                   </p>
+
+                  <div className="mb-3 border-t border-gray-100 pt-3">
+                    <p className="mb-2 text-xs font-semibold uppercase text-gray-400">
+                      {role || "User"} Dashboard
+                    </p>
+
+                    {role === "customer" && (
+                      <Link
+                        href="/dashboard/customer"
+                        onClick={() => setProfileOpen(false)}
+                        className="block rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-700"
+                      >
+                        My Bookings
+                      </Link>
+                    )}
+
+                    {role === "technician" && (
+                      <>
+                        <Link
+                          href="/dashboard/technician"
+                          onClick={() => setProfileOpen(false)}
+                          className="block rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-700"
+                        >
+                          Technician Dashboard
+                        </Link>
+
+                        <Link
+                          href="/dashboard/technician/manage"
+                          onClick={() => setProfileOpen(false)}
+                          className="block rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-700"
+                        >
+                          Manage My Services
+                        </Link>
+
+                        <Link
+                          href="/dashboard/technician/services/new"
+                          onClick={() => setProfileOpen(false)}
+                          className="block rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-700"
+                        >
+                          Add New Service
+                        </Link>
+                      </>
+                    )}
+
+                    {role === "admin" && (
+                      <Link
+                        href="/dashboard/admin"
+                        onClick={() => setProfileOpen(false)}
+                        className="block rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-700"
+                      >
+                        Admin Dashboard
+                      </Link>
+                    )}
+                  </div>
 
                   <button
                     type="button"
