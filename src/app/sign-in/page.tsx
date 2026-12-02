@@ -1,11 +1,15 @@
+
 "use client";
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 export default function SignInPage() {
+  const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -25,20 +29,22 @@ export default function SignInPage() {
       if (error) {
         const message = error.message || "Invalid email or password.";
         setError(message);
-        toast.error(message);
+        toast.error(message, { duration: 3000 });
         return;
       }
 
-      toast.success("Signed in successfully!");
+      toast.success("Signed in successfully!", { duration: 3000 });
 
       const redirect = new URLSearchParams(
         window.location.search
       ).get("redirect");
 
-      window.location.href = redirect || "/";
+      router.push(redirect || "/");
     } catch {
       setError("Something went wrong. Please try again.");
-      toast.error("Something went wrong. Please try again.");
+      toast.error("Something went wrong. Please try again.", {
+        duration: 3000,
+      });
     } finally {
       setLoading(false);
     }
@@ -56,7 +62,10 @@ export default function SignInPage() {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label htmlFor="email" className="mb-2 block text-sm font-medium text-gray-700">
+            <label
+              htmlFor="email"
+              className="mb-2 block text-sm font-medium text-gray-700"
+            >
               Email Address
             </label>
             <input
@@ -71,7 +80,10 @@ export default function SignInPage() {
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-2 block text-sm font-medium text-gray-700">
+            <label
+              htmlFor="password"
+              className="mb-2 block text-sm font-medium text-gray-700"
+            >
               Password
             </label>
             <input
@@ -102,7 +114,10 @@ export default function SignInPage() {
 
         <p className="mt-6 text-center text-sm text-gray-600">
           Don&apos;t have an account?{" "}
-          <Link href="/sign-up" className="font-semibold text-emerald-600 hover:underline">
+          <Link
+            href="/sign-up"
+            className="font-semibold text-emerald-600 hover:underline"
+          >
             Sign Up
           </Link>
         </p>

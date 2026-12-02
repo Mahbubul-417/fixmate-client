@@ -3,10 +3,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 export default function Navbar() {
+  const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const [profileOpen, setProfileOpen] = useState(false);
 
@@ -22,14 +24,18 @@ export default function Navbar() {
         throw new Error(error.message || "Could not sign out.");
       }
 
-      toast.success("Signed out successfully!");
       setProfileOpen(false);
-      window.location.href = "/";
+      toast.success("Signed out successfully!", {
+        duration: 4000,
+      });
+
+      router.push("/");
     } catch (err) {
       toast.error(
         err instanceof Error
           ? err.message
-          : "Could not sign out. Please try again."
+          : "Could not sign out. Please try again.",
+        { duration: 4000 }
       );
     }
   };

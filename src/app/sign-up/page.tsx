@@ -1,11 +1,15 @@
+
 "use client";
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 export default function SignUpPage() {
+  const router = useRouter();
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,7 +24,9 @@ export default function SignUpPage() {
 
     if (password.length < 6) {
       setError("Password must be at least 6 characters long.");
-      toast.error("Password must be at least 6 characters long.");
+      toast.error("Password must be at least 6 characters long.", {
+        duration: 3000,
+      });
       return;
     }
 
@@ -28,13 +34,15 @@ export default function SignUpPage() {
       setError(
         "Password must contain at least one uppercase and one lowercase letter."
       );
-      toast.error("Password must contain uppercase and lowercase letters.");
+      toast.error("Password must contain uppercase and lowercase letters.", {
+        duration: 3000,
+      });
       return;
     }
 
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
-      toast.error("Passwords do not match.");
+      toast.error("Passwords do not match.", { duration: 3000 });
       return;
     }
 
@@ -51,15 +59,20 @@ export default function SignUpPage() {
       if (error) {
         const message = error.message || "Could not create your account.";
         setError(message);
-        toast.error(message);
+        toast.error(message, { duration: 3000 });
         return;
       }
 
-      toast.success("Account created successfully!");
-      window.location.href = "/";
+      toast.success("Account created successfully!", {
+        duration: 3000,
+      });
+
+      router.push("/");
     } catch {
       setError("Something went wrong. Please try again.");
-      toast.error("Something went wrong. Please try again.");
+      toast.error("Something went wrong. Please try again.", {
+        duration: 3000,
+      });
     } finally {
       setLoading(false);
     }
@@ -113,7 +126,9 @@ export default function SignUpPage() {
             <select
               id="role"
               value={role}
-              onChange={(e) => setRole(e.target.value as "customer" | "technician")}
+              onChange={(e) =>
+                setRole(e.target.value as "customer" | "technician")
+              }
               className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
             >
               <option value="customer">Customer</option>
