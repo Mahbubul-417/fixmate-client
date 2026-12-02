@@ -75,7 +75,7 @@ export default function Navbar() {
                 href="/sign-up"
                 className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
               >
-                Get Started
+                Sign Up
               </Link>
             </>
           )}

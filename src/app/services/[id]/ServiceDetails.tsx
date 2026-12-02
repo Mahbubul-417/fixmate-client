@@ -1,7 +1,9 @@
+
 "use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
@@ -22,28 +24,30 @@ interface Service {
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
-function getLocalDate() {
-  const date = new Date();
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-}
-
 export default function ServiceDetails({ id }: { id: string }) {
+  const router = useRouter();
+
   const [service, setService] = useState<Service | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [customerPhone, setCustomerPhone] = useState("");
-  const [address, setAddress] = useState("");
-  const [preferredDate, setPreferredDate] = useState("");
-  const [problemDescription, setProblemDescription] = useState("");
+  const handleRequestBooking = async () => {
+    const { data, error } = await authClient.token();
 
-  const [submitting, setSubmitting] = useState(false);
-  const [bookingMessage, setBookingMessage] = useState("");
-  const [bookingError, setBookingError] = useState("");
+    if (error || !data?.token) {
+      toast.error("Please sign in to request a repair service.", {
+        duration: 4000,
+      });
+
+      router.push(
+        `/sign-in?redirect=${encodeURIComponent(`/services/${id}/book`)}`
+      );
+
+      return;
+    }
+
+    router.push(`/services/${id}/book`);
+  };
 
   useEffect(() => {
     const fetchService = async () => {
@@ -66,75 +70,6 @@ export default function ServiceDetails({ id }: { id: string }) {
 
     fetchService();
   }, [id]);
-
-  const handleBooking = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    setBookingMessage("");
-    setBookingError("");
-
-    if (problemDescription.trim().length < 20) {
-      const message =
-        "Please describe your problem using at least 20 characters.";
-      setBookingError(message);
-      toast.error(message);
-      return;
-    }
-
-    setSubmitting(true);
-
-    try {
-      const { data, error: tokenError } = await authClient.token();
-
-      if (tokenError || !data?.token) {
-        toast.error("Please sign in to request a repair service.");
-        window.location.href = `/sign-in?redirect=${encodeURIComponent(`/services/${id}`)}`;
-        return;
-      }
-
-      const response = await fetch(`${API_URL}/api/bookings`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${data.token}`,
-        },
-        body: JSON.stringify({
-          serviceId: id,
-          customerPhone,
-          address,
-          preferredDate,
-          problemDescription,
-        }),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.message || "Booking request failed");
-      }
-
-      const message = "Your repair request was submitted successfully!";
-      setBookingMessage(
-        `${message} Booking ID: ${result.bookingId}`
-      );
-      toast.success(message);
-
-      setCustomerPhone("");
-      setAddress("");
-      setPreferredDate("");
-      setProblemDescription("");
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Something went wrong. Please try again.";
-
-      setBookingError(message);
-      toast.error(message);
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   if (loading) {
     return (
@@ -241,115 +176,15 @@ export default function ServiceDetails({ id }: { id: string }) {
               </p>
             </div>
 
-            <a
-              href="#booking-form"
-              className="mt-8 block rounded-xl bg-emerald-600 px-6 py-4 text-center font-bold text-white transition hover:bg-emerald-700"
+            <button
+              type="button"
+              onClick={handleRequestBooking}
+              className="mt-8 block w-full rounded-xl bg-emerald-600 px-6 py-4 text-center font-bold text-white transition hover:bg-emerald-700"
             >
               Request This Service
-            </a>
+            </button>
           </div>
         </div>
-
-        <section
-          id="booking-form"
-          className="mx-auto mt-12 max-w-3xl rounded-3xl bg-white p-6 shadow-sm sm:p-10"
-        >
-          <div className="text-center">
-            <p className="text-sm font-bold uppercase tracking-widest text-emerald-600">
-              Book a Repair
-            </p>
-            <h2 className="mt-3 text-3xl font-extrabold text-gray-900">
-              Request This Service
-            </h2>
-            <p className="mt-3 text-gray-500">
-              Provide your contact information and describe your repair problem.
-            </p>
-          </div>
-
-          {bookingMessage && (
-            <div className="mt-6 rounded-xl bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
-              {bookingMessage}
-            </div>
-          )}
-
-          {bookingError && (
-            <div className="mt-6 rounded-xl bg-red-50 p-4 text-sm font-medium text-red-700">
-              {bookingError}
-            </div>
-          )}
-
-          <form onSubmit={handleBooking} className="mt-8 space-y-6">
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
-                Phone Number
-              </label>
-              <input
-                type="tel"
-                required
-                value={customerPhone}
-                onChange={(event) => setCustomerPhone(event.target.value)}
-                placeholder="Enter your phone number"
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
-                Service Address
-              </label>
-              <textarea
-                required
-                rows={3}
-                value={address}
-                onChange={(event) => setAddress(event.target.value)}
-                placeholder="Enter your full address"
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
-                Preferred Date
-              </label>
-              <input
-                type="date"
-                required
-                min={getLocalDate()}
-                value={preferredDate}
-                onChange={(event) => setPreferredDate(event.target.value)}
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
-                Describe Your Problem
-              </label>
-              <textarea
-                required
-                minLength={20}
-                rows={5}
-                value={problemDescription}
-                onChange={(event) =>
-                  setProblemDescription(event.target.value)
-                }
-                placeholder="Explain what needs to be repaired..."
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-              />
-              <p className="mt-2 text-xs text-gray-500">
-                Please enter at least 20 characters.
-              </p>
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full rounded-xl bg-emerald-600 px-6 py-4 font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {submitting ? "Submitting Request..." : "Submit Repair Request"}
-            </button>
-          </form>
-        </section>
       </div>
     </div>
   );
