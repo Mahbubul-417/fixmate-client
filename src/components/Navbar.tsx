@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 export default function Navbar() {
@@ -15,10 +16,21 @@ export default function Navbar() {
 
   const handleSignOut = async () => {
     try {
-      await authClient.signOut();
+      const { error } = await authClient.signOut();
+
+      if (error) {
+        throw new Error(error.message || "Could not sign out.");
+      }
+
+      toast.success("Signed out successfully!");
+      setProfileOpen(false);
       window.location.href = "/";
-    } catch {
-      alert("Could not sign out. Please try again.");
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Could not sign out. Please try again."
+      );
     }
   };
 
@@ -33,24 +45,13 @@ export default function Navbar() {
         </Link>
 
         <div className="hidden items-center gap-8 md:flex">
-          <Link
-            href="/"
-            className="text-sm font-medium text-gray-700 hover:text-emerald-700"
-          >
+          <Link href="/" className="text-sm font-medium text-gray-700 hover:text-emerald-700">
             Home
           </Link>
-
-          <Link
-            href="/services"
-            className="text-sm font-medium text-gray-700 hover:text-emerald-700"
-          >
+          <Link href="/services" className="text-sm font-medium text-gray-700 hover:text-emerald-700">
             Services
           </Link>
-
-          <Link
-            href="/about"
-            className="text-sm font-medium text-gray-700 hover:text-emerald-700"
-          >
+          <Link href="/about" className="text-sm font-medium text-gray-700 hover:text-emerald-700">
             About
           </Link>
         </div>
@@ -64,7 +65,6 @@ export default function Navbar() {
               >
                 Sign In
               </Link>
-
               <Link
                 href="/sign-up"
                 className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
@@ -84,11 +84,9 @@ export default function Navbar() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 font-bold text-white">
                   {initial}
                 </span>
-
                 <span className="hidden max-w-32 truncate text-sm font-semibold text-gray-700 sm:block">
                   {user.name}
                 </span>
-
                 <span className="text-xs text-gray-500">▼</span>
               </button>
 
@@ -97,7 +95,6 @@ export default function Navbar() {
                   <p className="truncate font-semibold text-gray-900">
                     {user.name}
                   </p>
-
                   <p className="mb-3 truncate text-sm text-gray-500">
                     {user.email}
                   </p>
@@ -126,7 +123,6 @@ export default function Navbar() {
                         >
                           Technician Dashboard
                         </Link>
-
                         <Link
                           href="/dashboard/technician/manage"
                           onClick={() => setProfileOpen(false)}
@@ -134,7 +130,6 @@ export default function Navbar() {
                         >
                           Manage My Services
                         </Link>
-
                         <Link
                           href="/dashboard/technician/services/new"
                           onClick={() => setProfileOpen(false)}

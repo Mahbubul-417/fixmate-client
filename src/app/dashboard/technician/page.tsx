@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 interface Booking {
@@ -81,7 +82,6 @@ export default function TechnicianDashboard() {
                 return;
             }
 
-            // Run after the current effect finishes
             Promise.resolve().then(() => {
                 fetchBookings();
             });
@@ -110,8 +110,7 @@ export default function TechnicianDashboard() {
                 const amount = Number(amounts[bookingId]);
 
                 if (!Number.isFinite(amount) || amount <= 0) {
-                    setError("Enter a valid final repair amount.");
-                    return;
+                    throw new Error("Enter a valid final repair amount.");
                 }
 
                 body.finalAmount = amount;
@@ -136,12 +135,23 @@ export default function TechnicianDashboard() {
             }
 
             await fetchBookings();
+
+            const messages: Record<string, string> = {
+                accepted: "Repair request accepted successfully.",
+                rejected: "Repair request rejected.",
+                "in-progress": "Repair started successfully.",
+                completed: "Repair marked as completed successfully.",
+            };
+
+            toast.success(messages[status] || "Booking updated successfully.");
         } catch (err) {
-            setError(
+            const message =
                 err instanceof Error
                     ? err.message
-                    : "Something went wrong."
-            );
+                    : "Something went wrong.";
+
+            setError(message);
+            toast.error(message);
         } finally {
             setUpdatingId("");
         }

@@ -1,8 +1,8 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 const API_URL =
@@ -118,10 +118,18 @@ export default function ManageServicesPage() {
       }
 
       await fetchServices();
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
+
+      toast.success(
+        service.isAvailable
+          ? "Service disabled successfully."
+          : "Service enabled successfully."
       );
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Something went wrong.";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setUpdatingId("");
     }
@@ -158,10 +166,14 @@ export default function ManageServicesPage() {
       }
 
       await fetchServices();
+
+      toast.success("Service deleted successfully.");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
-      );
+      const message =
+        err instanceof Error ? err.message : "Something went wrong.";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setUpdatingId("");
     }

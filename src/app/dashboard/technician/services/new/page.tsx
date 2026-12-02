@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 const API_URL =
@@ -39,7 +40,6 @@ export default function NewServicePage() {
     e.preventDefault();
     setError("");
     setSuccess("");
-
     setLoading(true);
 
     try {
@@ -68,15 +68,21 @@ export default function NewServicePage() {
         throw new Error(result.message || "Failed to submit service.");
       }
 
-      setSuccess("Service submitted successfully! Waiting for admin approval.");
+      const message =
+        "Service submitted successfully! Waiting for admin approval.";
+
+      setSuccess(message);
+      toast.success(message);
 
       setTimeout(() => {
         router.push("/dashboard/technician");
       }, 2000);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
-      );
+      const message =
+        err instanceof Error ? err.message : "Something went wrong.";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }

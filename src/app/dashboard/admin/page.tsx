@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 const API_URL =
@@ -124,17 +125,21 @@ export default function AdminDashboard() {
         throw new Error(result.message || "Failed to update approval.");
       }
 
-      setSuccess(
+      const message =
         approvalStatus === "approved"
           ? "Service approved successfully."
-          : "Service rejected successfully."
-      );
+          : "Service rejected successfully.";
+
+      setSuccess(message);
+      toast.success(message);
 
       await fetchServices();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
-      );
+      const message =
+        err instanceof Error ? err.message : "Something went wrong.";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setUpdatingId("");
     }

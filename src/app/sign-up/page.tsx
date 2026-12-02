@@ -1,8 +1,8 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 export default function SignUpPage() {
@@ -20,16 +20,21 @@ export default function SignUpPage() {
 
     if (password.length < 6) {
       setError("Password must be at least 6 characters long.");
+      toast.error("Password must be at least 6 characters long.");
       return;
     }
 
     if (!/[a-z]/.test(password) || !/[A-Z]/.test(password)) {
-      setError("Password must contain at least one uppercase and one lowercase letter.");
+      setError(
+        "Password must contain at least one uppercase and one lowercase letter."
+      );
+      toast.error("Password must contain uppercase and lowercase letters.");
       return;
     }
 
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
+      toast.error("Passwords do not match.");
       return;
     }
 
@@ -44,13 +49,17 @@ export default function SignUpPage() {
       });
 
       if (error) {
-        setError(error.message || "Could not create your account.");
+        const message = error.message || "Could not create your account.";
+        setError(message);
+        toast.error(message);
         return;
       }
 
+      toast.success("Account created successfully!");
       window.location.href = "/";
     } catch {
       setError("Something went wrong. Please try again.");
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }

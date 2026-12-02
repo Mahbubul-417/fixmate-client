@@ -1,8 +1,8 @@
-
 "use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 interface Service {
@@ -74,7 +74,10 @@ export default function ServiceDetails({ id }: { id: string }) {
     setBookingError("");
 
     if (problemDescription.trim().length < 20) {
-      setBookingError("Please describe your problem using at least 20 characters.");
+      const message =
+        "Please describe your problem using at least 20 characters.";
+      setBookingError(message);
+      toast.error(message);
       return;
     }
 
@@ -84,6 +87,7 @@ export default function ServiceDetails({ id }: { id: string }) {
       const { data, error: tokenError } = await authClient.token();
 
       if (tokenError || !data?.token) {
+        toast.error("Please sign in to request a repair service.");
         window.location.href = `/sign-in?redirect=${encodeURIComponent(`/services/${id}`)}`;
         return;
       }
@@ -109,20 +113,24 @@ export default function ServiceDetails({ id }: { id: string }) {
         throw new Error(result.message || "Booking request failed");
       }
 
+      const message = "Your repair request was submitted successfully!";
       setBookingMessage(
-        `Your repair request was submitted successfully! Booking ID: ${result.bookingId}`
+        `${message} Booking ID: ${result.bookingId}`
       );
+      toast.success(message);
 
       setCustomerPhone("");
       setAddress("");
       setPreferredDate("");
       setProblemDescription("");
     } catch (error) {
-      setBookingError(
+      const message =
         error instanceof Error
           ? error.message
-          : "Something went wrong. Please try again."
-      );
+          : "Something went wrong. Please try again.";
+
+      setBookingError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }

@@ -1,8 +1,8 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 export default function SignInPage() {
@@ -23,14 +23,22 @@ export default function SignInPage() {
       });
 
       if (error) {
-        setError(error.message || "Invalid email or password.");
+        const message = error.message || "Invalid email or password.";
+        setError(message);
+        toast.error(message);
         return;
       }
 
-      const redirect = new URLSearchParams(window.location.search).get("redirect");
+      toast.success("Signed in successfully!");
+
+      const redirect = new URLSearchParams(
+        window.location.search
+      ).get("redirect");
+
       window.location.href = redirect || "/";
     } catch {
       setError("Something went wrong. Please try again.");
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }

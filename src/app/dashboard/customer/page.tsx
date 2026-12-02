@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 const API_URL =
@@ -122,10 +123,13 @@ export default function CustomerDashboard() {
       }
 
       await fetchBookings();
+      toast.success("Booking cancelled successfully.");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
-      );
+      const message =
+        err instanceof Error ? err.message : "Something went wrong.";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setUpdatingId("");
     }
@@ -164,11 +168,14 @@ export default function CustomerDashboard() {
         throw new Error("Payment URL was not returned.");
       }
 
+      toast.success("Redirecting to secure payment...");
       window.location.assign(result.url);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Payment could not be started."
-      );
+      const message =
+        err instanceof Error ? err.message : "Payment could not be started.";
+
+      setError(message);
+      toast.error(message);
       setUpdatingId("");
     }
   };
