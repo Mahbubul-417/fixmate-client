@@ -33,6 +33,7 @@ export default function CustomerDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState("");
+  const [cancelBookingId, setCancelBookingId] = useState("");
 
   const fetchBookings = useCallback(async () => {
     try {
@@ -92,10 +93,6 @@ export default function CustomerDashboard() {
   }, [isPending, session, router, fetchBookings]);
 
   const cancelBooking = async (bookingId: string) => {
-    if (!window.confirm("Are you sure you want to cancel this booking?")) {
-      return;
-    }
-
     try {
       setUpdatingId(bookingId);
       setError("");
@@ -122,6 +119,7 @@ export default function CustomerDashboard() {
         throw new Error(result.message || "Failed to cancel booking.");
       }
 
+      setCancelBookingId("");
       await fetchBookings();
       toast.success("Booking cancelled successfully.");
     } catch (err) {
@@ -304,13 +302,11 @@ export default function CustomerDashboard() {
                   <div className="mt-5 flex flex-wrap gap-3 border-t border-gray-100 pt-5">
                     {booking.status === "requested" && (
                       <button
-                        onClick={() => cancelBooking(booking._id)}
+                        onClick={() => setCancelBookingId(booking._id)}
                         disabled={updatingId === booking._id}
                         className="rounded-lg border border-red-300 px-5 py-2 font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
                       >
-                        {updatingId === booking._id
-                          ? "Please wait..."
-                          : "Cancel Booking"}
+                        Cancel Booking
                       </button>
                     )}
 
@@ -338,6 +334,44 @@ export default function CustomerDashboard() {
           </div>
         )}
       </div>
+
+      {cancelBookingId && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-5">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-xl font-bold text-red-600">
+              !
+            </div>
+
+            <h2 className="text-xl font-bold text-gray-900">
+              Cancel Booking?
+            </h2>
+
+            <p className="mt-2 text-gray-600">
+              Are you sure you want to cancel this booking? This action cannot be undone.
+            </p>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                onClick={() => setCancelBookingId("")}
+                disabled={updatingId !== ""}
+                className="rounded-lg border border-gray-300 px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              >
+                Keep Booking
+              </button>
+
+              <button
+                onClick={() => cancelBooking(cancelBookingId)}
+                disabled={updatingId === cancelBookingId}
+                className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+              >
+                {updatingId === cancelBookingId
+                  ? "Cancelling..."
+                  : "Yes, Cancel"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
