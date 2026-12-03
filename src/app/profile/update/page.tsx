@@ -179,7 +179,7 @@ function ProfileForm({
 
                         <button
                             type="submit"
-                            className="btn btn-primary flex-1 transition-all duration-200 hover:scale-105 hover:brightness-90 hover:shadow-lime-lg bg-green-400"
+                            className="btn btn-primary flex-1 transition-all duration-200 hover:scale-105 hover:brightness-90 hover:shadow-lime-lg bg-green-700 text-amber-50"
                             disabled={uploading}
                         >
                             {uploading ? "Saving..." : "Save Changes"}
