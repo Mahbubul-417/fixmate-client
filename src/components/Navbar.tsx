@@ -25,6 +25,7 @@ export default function Navbar() {
       }
 
       setProfileOpen(false);
+
       toast.success("Signed out successfully!", {
         duration: 4000,
       });
@@ -71,6 +72,7 @@ export default function Navbar() {
               >
                 Sign In
               </Link>
+
               <Link
                 href="/sign-up"
                 className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
@@ -87,12 +89,22 @@ export default function Navbar() {
                 onClick={() => setProfileOpen(!profileOpen)}
                 className="flex items-center gap-2 rounded-full border border-gray-200 p-1.5 pr-3 transition hover:bg-gray-50"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 font-bold text-white">
-                  {initial}
-                </span>
+                {user.image ? (
+                  <img
+                    src={user.image}
+                    alt="Profile"
+                    className="h-9 w-9 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 font-bold text-white">
+                    {initial}
+                  </span>
+                )}
+
                 <span className="hidden max-w-32 truncate text-sm font-semibold text-gray-700 sm:block">
                   {user.name}
                 </span>
+
                 <span className="text-xs text-gray-500">▼</span>
               </button>
 
@@ -101,9 +113,20 @@ export default function Navbar() {
                   <p className="truncate font-semibold text-gray-900">
                     {user.name}
                   </p>
+
                   <p className="mb-3 truncate text-sm text-gray-500">
                     {user.email}
                   </p>
+
+                  <div className="mb-3 border-t border-gray-100 pt-3">
+                    <Link
+                      href="/profile/update"
+                      onClick={() => setProfileOpen(false)}
+                      className="block rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+                    >
+                      Edit Profile
+                    </Link>
+                  </div>
 
                   <div className="mb-3 border-t border-gray-100 pt-3">
                     <p className="mb-2 text-xs font-semibold uppercase text-gray-400">
@@ -129,6 +152,7 @@ export default function Navbar() {
                         >
                           Technician Dashboard
                         </Link>
+
                         <Link
                           href="/dashboard/technician/manage"
                           onClick={() => setProfileOpen(false)}
@@ -136,6 +160,7 @@ export default function Navbar() {
                         >
                           Manage My Services
                         </Link>
+
                         <Link
                           href="/dashboard/technician/services/new"
                           onClick={() => setProfileOpen(false)}
