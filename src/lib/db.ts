@@ -7,16 +7,18 @@ if (!uri) {
 }
 
 declare global {
-  var _mongoClient: MongoClient | undefined;
+  var _mongoClientPromise: Promise<MongoClient> | undefined;
 }
 
-const client =
-  global._mongoClient ?? new MongoClient(uri);
+const client = new MongoClient(uri);
+
+const clientPromise =
+  global._mongoClientPromise ?? client.connect();
 
 if (process.env.NODE_ENV !== "production") {
-  global._mongoClient = client;
+  global._mongoClientPromise = clientPromise;
 }
 
 const db = client.db("FixMate");
 
-export { client, db };
+export { client, clientPromise, db };
