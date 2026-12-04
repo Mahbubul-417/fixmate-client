@@ -9,6 +9,8 @@ import { authClient } from "@/lib/auth-client";
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
+const IMGBB_API_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
+
 export default function NewServicePage() {
   const router = useRouter();
 
@@ -24,6 +26,7 @@ export default function NewServicePage() {
   });
 
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -36,10 +39,79 @@ export default function NewServicePage() {
     setForm((current) => ({ ...current, [name]: value }));
   };
 
+  const handleImageUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select a valid image.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size must be less than 5MB.");
+      e.target.value = "";
+      return;
+    }
+
+    if (!IMGBB_API_KEY) {
+      toast.error("Image upload configuration is missing.");
+      e.target.value = "";
+      return;
+    }
+
+    setUploading(true);
+    setError("");
+
+    try {
+      const imageData = new FormData();
+      imageData.append("image", file);
+
+      const response = await fetch(
+        `https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`,
+        {
+          method: "POST",
+          body: imageData,
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error("Image upload failed. Please try again.");
+      }
+
+      setForm((current) => ({
+        ...current,
+        image: result.data.url,
+      }));
+
+      toast.success("Image uploaded successfully!");
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Image upload failed.";
+
+      toast.error(message);
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
     setSuccess("");
+
+    if (uploading) {
+      toast.error("Please wait for the image upload to finish.");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -154,16 +226,48 @@ export default function NewServicePage() {
           </div>
 
           <div>
-            <label className="mb-2 block font-semibold">Image URL</label>
-            <input
-              name="image"
-              type="url"
-              value={form.image}
-              onChange={handleChange}
-              placeholder="https://example.com/image.jpg"
-              className={inputClass}
-              required
-            />
+            <label className="mb-2 block font-semibold">Service Image</label>
+
+            <div className="flex flex-col items-center gap-3 sm:flex-row">
+              <input
+                name="image"
+                type="url"
+                value={form.image}
+                onChange={handleChange}
+                placeholder="Paste image URL"
+                className={`${inputClass} flex-1`}
+                required
+              />
+              <span className="text-sm font-semibold text-gray-500">OR</span>
+              
+              <label className="flex shrink-0 cursor-pointer items-center justify-center rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white transition hover:bg-emerald-700">
+                {uploading ? "Uploading..." : "Upload Image"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  disabled={uploading}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            <p className="mt-2 text-sm text-gray-500">
+              Paste an image URL or upload an image (maximum 5MB).
+            </p>
+
+            {form.image && (
+              <div className="mt-4">
+                <p className="mb-2 text-sm font-medium text-gray-700">
+                  Image Preview
+                </p>
+                <img
+                  src={form.image}
+                  alt="Service preview"
+                  className="h-40 w-full rounded-lg border border-gray-200 object-cover sm:w-64"
+                />
+              </div>
+            )}
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
@@ -239,7 +343,7 @@ export default function NewServicePage() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || uploading}
             className="w-full rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
           >
             {loading ? "Submitting..." : "Submit Service"}
